@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Fluxo de Trabalho QA Regressivo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    background: #e8e8e8;
+    padding: 30px;
+    min-width: 1200px;
+  }
+
+  .map-container {
+    display: flex;
+    align-items: flex-start;
+    position: relative;
+  }
+
+  /* ROOT */
+  .root-node {
+    background: #e8601a;
+    color: #fff;
+    border-radius: 6px;
+    padding: 14px 18px;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    line-height: 1.4;
+    white-space: pre-line;
+    align-self: center;
+    flex-shrink: 0;
+    z-index: 2;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    min-width: 120px;
+  }
+
+  /* TRUNK LINE from root to vertical bar */
+  .trunk-h {
+    height: 2px;
+    background: #aaa;
+    align-self: center;
+    flex-shrink: 0;
+    width: 24px;
+  }
+
+  /* vertical line connecting all L1 branches */
+  .trunk-v-wrap {
+    display: flex;
+    flex-direction: row;
+    align-self: stretch;
+  }
+
+  .trunk-v {
+    width: 2px;
+    background: #aaa;
+    flex-shrink: 0;
+  }
+
+  /* All L1 branches stacked */
+  .branches {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* one branch row = h-line + node + children */
+  .branch-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    position: relative;
+  }
+
+  .branch-h {
+    height: 2px;
+    background: #aaa;
+    flex-shrink: 0;
+    width: 24px;
+    align-self: center;
+  }
+
+  /* L1 node */
+  .node-l1 {
+    background: #fff;
+    border: 1.5px solid #888;
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: bold;
+    color: #1a1a2e;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .node-l1:hover { background: #f0f0f0; }
+
+  /* Children group attached to a node */
+  .children {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .ch-v-line {
+    width: 2px;
+    background: #bbb;
+    align-self: stretch;
+    flex-shrink: 0;
+  }
+
+  .ch-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .ch-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .ch-h {
+    height: 2px;
+    background: #bbb;
+    width: 18px;
+    flex-shrink: 0;
+    align-self: center;
+  }
+
+  /* L2+ nodes */
+  .node {
+    background: #fff;
+    border: 1px solid #c0c0c0;
+    border-radius: 3px;
+    padding: 4px 8px;
+    font-size: 10.5px;
+    color: #2c2c3e;
+    white-space: normal;
+    max-width: 260px;
+    flex-shrink: 0;
+    cursor: default;
+    line-height: 1.35;
+  }
+
+  .node.has-children {
+    cursor: pointer;
+  }
+  .node.has-children:hover { background: #f8f8f8; }
+
+  /* spacer rows so the v-line spans correctly */
+  .spacer-top { flex: 1; }
+  .spacer-bot { flex: 1; }
+
+  /* vertical padding between branch groups */
+  .branch-gap {
+    height: 6px;
+  }
+  .ch-gap {
+    height: 4px;
+  }
+
+  /* hide/show */
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="map-container" id="map"></div>
+
+<script>
+const data = {"title":"Fluxo de Trabalho\nQA Regressivo","children":[{"title":"1. Recebimento da Release","children":[{"title":"Recebimento do card Release","children":[]},{"title":"Análise do escopo da release","children":[]},{"title":"Identificação dos fluxos impactados","children":[]},{"title":"Definição do tipo de execução","children":[{"title":"Manual","children":[]},{"title":"Automatizada","children":[]}]}]},{"title":"2. Planejamento da Execução","children":[{"title":"Montagem dos ciclos de teste","children":[]},{"title":"Criação dos ciclos no COE","children":[]},{"title":"Separação por","children":[{"title":"Ciclo de testes","children":[]},{"title":"Repositórios","children":[]}]},{"title":"Organização da execução","children":[]},{"title":"Definição das massas necessárias","children":[]},{"title":"Distribuição entre os QAs","children":[]}]},{"title":"3. Execução do Regressivo","children":[{"title":"Execução Manual","children":[{"title":"Registro das evidências","children":[]},{"title":"Validação funcional da jornada","children":[]}]},{"title":"Execução Automatizada","children":[{"title":"Disparo e monitoramento das suítes automatizadas","children":[]},{"title":"Análise dos resultados","children":[]},{"title":"Identificação de falhas falsas e reais","children":[]}]},{"title":"Execução dos cenários planejados","children":[]}]},{"title":"4. Identificação de Defeito","children":[{"title":"Quando ocorrer erro durante a execução","children":[{"title":"Análise Técnica Inicial","children":[{"title":"Validar no F12: Console, Network, Response, Request","children":[]},{"title":"Capturar: HAR da execução, Prints, evidências necessárias","children":[]}]},{"title":"Identificar o tipo da falha","children":[{"title":"Erro frontend","children":[]},{"title":"Erro backend","children":[]},{"title":"Timeout","children":[]},{"title":"Problema de integração","children":[]},{"title":"Problema de ambiente","children":[]}]}]}]},{"title":"5. Validação Comparativa","children":[{"title":"Executar o mesmo fluxo em ambiente comparativo","children":[{"title":"Validar se o comportamento é novo","children":[]},{"title":"Validar se a falha é específica do ambiente","children":[]},{"title":"Validar se o problema veio da release","children":[]}]},{"title":"Regra para aquisição","children":[{"title":"Fluxos de aquisição podem ser validados diretamente em produção quando não houver pagamento envolvido","children":[]}]}]},{"title":"6. Análise de Recorrência","children":[{"title":"Consultar histórico de execução para validar","children":[{"title":"Se o cenário já passou anteriormente","children":[]},{"title":"Se a falha é reincidente","children":[]},{"title":"Se existe instabilidade conhecida","children":[]},{"title":"Evidência anterior para comparação","children":[]}]}]},{"title":"7. Direcionamento da Falha","children":[{"title":"Quando abrir chamado","children":[{"title":"Problemas sistêmicos ou ocorrendo em múltiplos ambientes","children":[]},{"title":"Direcionamento depende do erro apresentado no console/F12","children":[]}]},{"title":"Quando abrir Dev Issue","children":[{"title":"Identificado defeito funcional/aplicação","children":[]},{"title":"Registrar no Jira com:","children":[]},{"title":"Informações do Jira","children":[{"title":"HAR","children":[]},{"title":"Prints","children":[]},{"title":"Evidências","children":[]},{"title":"Passos para reprodução","children":[]},{"title":"Ambiente afetado","children":[]}]},{"title":"Template padrão — Dev Issue","children":[{"title":"Título","children":[{"title":"[REGRESSIVO] [Device] [Repositorio] Resumo claro e objetivo do erro","children":[]}]},{"title":"Estrutura","children":[{"title":"Descrição: resumo de como o erro foi encontrado","children":[]},{"title":"Massa do teste: PNR - Origem - Sobrenome ou USER utilizado","children":[]},{"title":"Passos para reprodução","children":[]},{"title":"Resultado obtido: comportamento apresentado","children":[]},{"title":"Resultado esperado: comportamento esperado","children":[]},{"title":"Evidências obrigatórias: PDF, HAR, Prints","children":[]}]}]}]}]},{"title":"8. Reteste","children":[{"title":"Após correção","children":[{"title":"Reexecutar cenário","children":[]},{"title":"Desbloquear cenário","children":[]},{"title":"Validar correção","children":[]},{"title":"Atualizar status do ticket","children":[]}]}]},{"title":"Guia rápido — Erros mais comuns no Console/F12","children":[{"title":"Código e significado","children":[{"title":"400: Requisição inválida — Payload/massa incorreta","children":[]},{"title":"401: Não autenticado — Token ou sessão inválida","children":[]},{"title":"403: Sem permissão — Perfil/acesso","children":[]},{"title":"404: Recurso não encontrado — Endpoint ou ambiente","children":[]},{"title":"408: Timeout — Lentidão/instabilidade","children":[]},{"title":"409: Conflito de dados — Regra de negócio","children":[]},{"title":"422: Regra rejeitou requisição — Dados inválidos","children":[]},{"title":"429: Muitas requisições — Rate limit","children":[]},{"title":"500: Erro interno — Backend","children":[]},{"title":"502: Falha integração — Microsserviços","children":[]},{"title":"503: Serviço indisponível — Ambiente fora","children":[]},{"title":"504: Timeout integração — Backend lento","children":[]}]},{"title":"Erros comuns vistos no console","children":[{"title":"CORS: Blocked by CORS policy","children":[{"title":"Possível causa: domínio bloqueado, configuração ambiente","children":[]}]},{"title":"Failed to fetch: TypeError: Failed to fetch","children":[{"title":"Possível causa: API indisponível, timeout, erro de rede","children":[]}]},{"title":"Connection Refused: net::ERR_CONNECTION_REFUSED","children":[{"title":"Possível causa: serviço parado, ambiente indisponível","children":[]}]},{"title":"Timeout: net::ERR_TIMED_OUT","children":[{"title":"Possível causa: lentidão, timeout backend, instabilidade","children":[]}]},{"title":"JavaScript Error: Cannot read properties of undefined","children":[{"title":"Possível causa: erro frontend, objeto/dado inexistente","children":[]}]}]}]},{"title":"Checklist antes da abertura da issue","children":[{"title":"Validou no F12","children":[]},{"title":"Capturou HAR","children":[]},{"title":"Testou em ambiente comparativo","children":[]},{"title":"Consultou histórico de execução","children":[]},{"title":"Comparou evidência anterior","children":[]},{"title":"Confirmou recorrência","children":[]},{"title":"Validou se ocorre em mais ambientes","children":[]}]}]};
+
+let uid = 0;
+
+function buildSubtree(children) {
+  if (!children || children.length === 0) return null;
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'children';
+
+  const vline = document.createElement('div');
+  vline.className = 'ch-v-line';
+  wrapper.appendChild(vline);
+
+  const rows = document.createElement('div');
+  rows.className = 'ch-rows';
+
+  children.forEach((child, i) => {
+    if (i > 0) {
+      const gap = document.createElement('div');
+      gap.className = 'ch-gap';
+      rows.appendChild(gap);
+    }
+
+    const row = document.createElement('div');
+    row.className = 'ch-row';
+
+    const hline = document.createElement('div');
+    hline.className = 'ch-h';
+
+    const nodeWrap = document.createElement('div');
+    nodeWrap.style.display = 'flex';
+    nodeWrap.style.flexDirection = 'row';
+    nodeWrap.style.alignItems = 'center';
+
+    const node = document.createElement('div');
+    node.className = 'node' + (child.children.length ? ' has-children' : '');
+    node.textContent = child.title;
+
+    nodeWrap.appendChild(node);
+
+    const sub = buildSubtree(child.children);
+    if (sub) {
+      sub.style.display = 'flex'; // visible by default
+      node.addEventListener('click', () => {
+        sub.style.display = sub.style.display === 'none' ? 'flex' : 'none';
+      });
+      nodeWrap.appendChild(sub);
+    }
+
+    row.appendChild(hline);
+    row.appendChild(nodeWrap);
+    rows.appendChild(row);
+  });
+
+  wrapper.appendChild(rows);
+  return wrapper;
+}
+
+// Build root
+const map = document.getElementById('map');
+
+const root = document.createElement('div');
+root.className = 'root-node';
+root.textContent = data.title;
+map.appendChild(root);
+
+const trunkH = document.createElement('div');
+trunkH.className = 'trunk-h';
+map.appendChild(trunkH);
+
+// vertical trunk + branches
+const trunkVWrap = document.createElement('div');
+trunkVWrap.className = 'trunk-v-wrap';
+
+const trunkV = document.createElement('div');
+trunkV.className = 'trunk-v';
+trunkVWrap.appendChild(trunkV);
+
+const branchesCol = document.createElement('div');
+branchesCol.className = 'branches';
+
+data.children.forEach((branch, i) => {
+  if (i > 0) {
+    const gap = document.createElement('div');
+    gap.className = 'branch-gap';
+    branchesCol.appendChild(gap);
+  }
+
+  const row = document.createElement('div');
+  row.className = 'branch-row';
+
+  const hline = document.createElement('div');
+  hline.className = 'branch-h';
+
+  const nodeWrap = document.createElement('div');
+  nodeWrap.style.display = 'flex';
+  nodeWrap.style.flexDirection = 'row';
+  nodeWrap.style.alignItems = 'center';
+
+  const node = document.createElement('div');
+  node.className = 'node-l1';
+  node.textContent = branch.title;
+
+  nodeWrap.appendChild(node);
+
+  const sub = buildSubtree(branch.children);
+  if (sub) {
+    node.addEventListener('click', () => {
+      sub.style.display = sub.style.display === 'none' ? 'flex' : 'none';
+    });
+    nodeWrap.appendChild(sub);
+  }
+
+  row.appendChild(hline);
+  row.appendChild(nodeWrap);
+  branchesCol.appendChild(row);
+});
+
+trunkVWrap.appendChild(branchesCol);
+map.appendChild(trunkVWrap);
+
+// Center the trunk-v vertically relative to branches
+// Done via CSS: trunk-v-wrap stretches, trunk-v fills full height
+</script>
+</body>
+</html>
